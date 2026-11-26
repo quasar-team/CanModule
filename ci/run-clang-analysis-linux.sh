@@ -118,7 +118,8 @@ fi
 
 for f in "${tidy_files[@]}"; do
   set +e
-  clang-tidy -p "$BUILD_DIR" --warnings-as-errors='*' "$f" |& tee -a "$TIDY_LOG"
+  clang-tidy -p "$BUILD_DIR" --checks='clang-analyzer-*' \
+    --warnings-as-errors='*' "$f" |& tee -a "$TIDY_LOG"
   file_status=${PIPESTATUS[0]}
   set -e
   if [[ $file_status -ne 0 ]]; then
