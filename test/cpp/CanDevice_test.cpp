@@ -122,7 +122,8 @@ TEST_F(CanDeviceTest, ThrowingCallbacksAreHandled) {
 }
 
 TEST_F(CanDeviceTest, SendsFramesByDefault) {
-  TestableCanDevice device("test", CanDeviceArguments{CanDeviceConfiguration{}});
+  TestableCanDevice device("test",
+                           CanDeviceArguments{CanDeviceConfiguration{}});
 
   ASSERT_EQ(device.send(CanFrame{123, std::vector<char>{'a'}}),
             CanReturnCode::success);
@@ -136,8 +137,9 @@ TEST_F(CanDeviceTest, SkipSendDoesNotSendButReturnsSuccess) {
 
   ASSERT_EQ(device.send(CanFrame{123, std::vector<char>{'a'}}),
             CanReturnCode::success);
-  const auto results = device.send(std::vector<CanFrame>{
-      CanFrame{1, std::vector<char>{'a'}}, CanFrame{2, std::vector<char>{'b'}}});
+  const auto results =
+      device.send(std::vector<CanFrame>{CanFrame{1, std::vector<char>{'a'}},
+                                        CanFrame{2, std::vector<char>{'b'}}});
   ASSERT_EQ(results.size(), 2u);
   ASSERT_EQ(results[0], CanReturnCode::success);
   ASSERT_EQ(results[1], CanReturnCode::success);

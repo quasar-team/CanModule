@@ -72,9 +72,8 @@ TEST_F(CanDeviceConfigurationTest, LeavesTheAbsentParametersUnset) {
 }
 
 TEST_F(CanDeviceConfigurationTest, AssignsEveryParameterPositionally) {
-  const CanDeviceConfiguration config{"can0", 2,    "127.0.0.1", 125000, true,
-                                      false,  6000, true,        1,      2,
-                                      true};
+  const CanDeviceConfiguration config{
+      "can0", 2, "127.0.0.1", 125000, true, false, 6000, true, 1, 2, true};
 
   ASSERT_EQ(config.bus_name.value(), "can0");
   ASSERT_EQ(config.bus_number.value(), 2);
