@@ -20,7 +20,8 @@ const std::set<std::string> CanVendorAnagate::accepted_parameters = {
     "bus_number", "host",
     "bitrate",    "enable_termination",
     "high_speed", "sent_acknowledgement",
-    "timeout",    "operating_mode"};
+    "timeout",    "operating_mode",
+    "skip_send"};
 
 /**
  * @brief Callback function to handle incoming CAN frames from the AnaGate DLL.

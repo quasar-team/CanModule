@@ -308,3 +308,59 @@ def test_socketcan_throwing_callbacks():
     assert r == CanReturnCode.success
     r = throwing_device.send(CanFrame(123, ["H", "e", "l", "l", "o"]))
     assert r == CanReturnCode.success
+
+
+def test_socketcan_skip_send():
+    # Waits for a single frame on vcan0 (or gives up after 1.5 s)
+    candump_one_frame = ["candump", "-n", "1", "-T", "1500", "vcan0"]
+
+    skipping_config = CanDeviceConfiguration()
+    skipping_config.bus_name = "vcan0"
+    skipping_config.vcan = True
+    skipping_config.skip_send = True
+
+    received = []
+    receiver = CanDevice.create(
+        "socketcan", CanDeviceArguments(DEVICE_TWO, received.append)
+    )
+    dump = subprocess.Popen(candump_one_frame, stdout=subprocess.PIPE, text=True)
+    sleep(0.3)
+    device = CanDevice.create("socketcan", CanDeviceArguments(skipping_config))
+    try:
+        assert receiver.open() == CanReturnCode.success
+        assert device.open() == CanReturnCode.success
+
+        # Reports success although nothing is sent
+        assert device.send(CanFrame(0x123, ["a"])) == CanReturnCode.success
+        results = device.send([CanFrame(1, ["a"]), CanFrame(2, ["b"])])
+        assert results == [CanReturnCode.success, CanReturnCode.success]
+
+        out, _ = dump.communicate(timeout=5)
+        assert out.strip() == ""
+        assert len(received) == 0
+    finally:
+        device.close()
+        receiver.close()
+        dump.kill()
+
+
+def test_socketcan_skip_send_false_sends():
+    config = CanDeviceConfiguration()
+    config.bus_name = "vcan0"
+    config.vcan = True
+    config.skip_send = False
+
+    received = []
+    receiver = CanDevice.create(
+        "socketcan", CanDeviceArguments(DEVICE_TWO, received.append)
+    )
+    device = CanDevice.create("socketcan", CanDeviceArguments(config))
+    try:
+        assert receiver.open() == CanReturnCode.success
+        assert device.open() == CanReturnCode.success
+        assert device.send(CanFrame(0x123, ["a"])) == CanReturnCode.success
+        sleep(0.5)
+        assert len(received) == 1
+    finally:
+        device.close()
+        receiver.close()

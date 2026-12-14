@@ -23,6 +23,7 @@ TEST_F(CanDeviceConfigurationTest, DefaultConstructorLeavesEverythingUnset) {
   ASSERT_FALSE(config.vcan.has_value());
   ASSERT_FALSE(config.sent_acknowledgement.has_value());
   ASSERT_FALSE(config.operating_mode.has_value());
+  ASSERT_FALSE(config.skip_send.has_value());
 }
 
 TEST_F(CanDeviceConfigurationTest, AssignsEveryParameterOfTheMap) {
@@ -37,6 +38,7 @@ TEST_F(CanDeviceConfigurationTest, AssignsEveryParameterOfTheMap) {
       {"vcan", "true"},
       {"sent_acknowledgement", "1"},
       {"operating_mode", "2"},
+      {"skip_send", "true"},
   });
 
   ASSERT_EQ(config.bus_name.value(), "can0");
@@ -49,6 +51,7 @@ TEST_F(CanDeviceConfigurationTest, AssignsEveryParameterOfTheMap) {
   ASSERT_TRUE(config.vcan.value());
   ASSERT_EQ(config.sent_acknowledgement.value(), 1);
   ASSERT_EQ(config.operating_mode.value(), 2);
+  ASSERT_TRUE(config.skip_send.value());
 }
 
 TEST_F(CanDeviceConfigurationTest, LeavesTheAbsentParametersUnset) {
@@ -65,11 +68,13 @@ TEST_F(CanDeviceConfigurationTest, LeavesTheAbsentParametersUnset) {
   ASSERT_FALSE(config.vcan.has_value());
   ASSERT_FALSE(config.sent_acknowledgement.has_value());
   ASSERT_FALSE(config.operating_mode.has_value());
+  ASSERT_FALSE(config.skip_send.has_value());
 }
 
 TEST_F(CanDeviceConfigurationTest, AssignsEveryParameterPositionally) {
   const CanDeviceConfiguration config{"can0", 2,    "127.0.0.1", 125000, true,
-                                      false,  6000, true,        1,      2};
+                                      false,  6000, true,        1,      2,
+                                      true};
 
   ASSERT_EQ(config.bus_name.value(), "can0");
   ASSERT_EQ(config.bus_number.value(), 2);
@@ -81,6 +86,7 @@ TEST_F(CanDeviceConfigurationTest, AssignsEveryParameterPositionally) {
   ASSERT_TRUE(config.vcan.value());
   ASSERT_EQ(config.sent_acknowledgement.value(), 1);
   ASSERT_EQ(config.operating_mode.value(), 2);
+  ASSERT_TRUE(config.skip_send.value());
 }
 
 TEST_F(CanDeviceConfigurationTest, LeavesTrailingPositionalParametersUnset) {
@@ -96,6 +102,7 @@ TEST_F(CanDeviceConfigurationTest, LeavesTrailingPositionalParametersUnset) {
   ASSERT_FALSE(config.vcan.has_value());
   ASSERT_FALSE(config.sent_acknowledgement.has_value());
   ASSERT_FALSE(config.operating_mode.has_value());
+  ASSERT_FALSE(config.skip_send.has_value());
 }
 
 TEST_F(CanDeviceConfigurationTest, RejectsUnknownParameters) {
