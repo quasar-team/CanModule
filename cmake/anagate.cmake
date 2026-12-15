@@ -1,7 +1,7 @@
 include(FetchContent)
 
 if(NOT DEFINED ANAGATE_LIBRARY)
-    set(ANAGATE_LIBRARY "https://ics-deps-repo.web.cern.ch/canmodule/anagate/20241023/AnaGateAPI-CAN-2.5-BETA-3.zip")
+    set(ANAGATE_LIBRARY "https://ics-deps-repo.web.cern.ch/canmodule/anagate/20241023/AnaGateAPI-CAN-2.5.3.zip")
 endif()
 
 set(ANAGATE_FETCHCONTENT_ARGS

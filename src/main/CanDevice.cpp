@@ -82,10 +82,19 @@ CanReturnCode CanDevice::close() noexcept {
  * This function sends a single CAN frame using the vendor-specific
  * implementation.
  *
+ * If the skip_send configuration parameter is set, the frame is not sent but
+ * success is returned anyway.
+ *
  * @param frame The CAN frame to be sent. It must be a valid frame.
  * @return int Returns 0 on success, or a non-zero error code on failure.
  */
 CanReturnCode CanDevice::send(const CanFrame& frame) noexcept {
+  if (m_args.config.skip_send.value_or(false)) {
+    LOG(Log::DBG, CanLogIt::h())
+        << "skip_send is set, CAN frame not sent: " << frame;
+    return CanReturnCode::success;
+  }
+
   LOG(Log::DBG, CanLogIt::h()) << "Sending CAN frame: " << frame;
 
   CanReturnCode result = vendor_send(frame);

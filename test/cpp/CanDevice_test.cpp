@@ -22,8 +22,11 @@ struct TestableCanDevice : CanDevice {
     return CanReturnCode::success;
   }
   CanReturnCode vendor_send(const CanFrame&) noexcept override {
+    ++sent_frames;
     return CanReturnCode::success;
   }
+
+  int sent_frames{0};
   CanDiagnostics vendor_diagnostics() noexcept override {
     return CanDiagnostics{};
   }
@@ -116,4 +119,38 @@ TEST_F(CanDeviceTest, ThrowingCallbacksAreHandled) {
 
   ASSERT_NO_THROW(device.notify_error(CanReturnCode::disconnected));
   ASSERT_TRUE(on_error_called);
+}
+
+TEST_F(CanDeviceTest, SendsFramesByDefault) {
+  TestableCanDevice device("test",
+                           CanDeviceArguments{CanDeviceConfiguration{}});
+
+  ASSERT_EQ(device.send(CanFrame{123, std::vector<char>{'a'}}),
+            CanReturnCode::success);
+  ASSERT_EQ(device.sent_frames, 1);
+}
+
+TEST_F(CanDeviceTest, SkipSendDoesNotSendButReturnsSuccess) {
+  CanDeviceConfiguration config;
+  config.skip_send = true;
+  TestableCanDevice device("test", CanDeviceArguments{config});
+
+  ASSERT_EQ(device.send(CanFrame{123, std::vector<char>{'a'}}),
+            CanReturnCode::success);
+  const auto results =
+      device.send(std::vector<CanFrame>{CanFrame{1, std::vector<char>{'a'}},
+                                        CanFrame{2, std::vector<char>{'b'}}});
+  ASSERT_EQ(results.size(), 2u);
+  ASSERT_EQ(results[0], CanReturnCode::success);
+  ASSERT_EQ(results[1], CanReturnCode::success);
+  ASSERT_EQ(device.sent_frames, 0);
+}
+
+TEST_F(CanDeviceTest, SkipSendFalseSendsFrames) {
+  CanDeviceConfiguration config;
+  config.skip_send = false;
+  TestableCanDevice device("test", CanDeviceArguments{config});
+
+  device.send(CanFrame{123, std::vector<char>{'a'}});
+  ASSERT_EQ(device.sent_frames, 1);
 }

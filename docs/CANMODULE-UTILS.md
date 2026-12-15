@@ -51,9 +51,12 @@ timeout
 vcan
 sent_acknowledgement
 operating_mode
+skip_send
 ```
 
 Hyphenated key spelling is also accepted, for example `--set enable-termination=true`.
+
+With `skip_send` set to `true`, `send` does not send the frame but still returns success; the skip is only logged at debug level.
 
 JSON config files are flat objects that map directly to these fields:
 

@@ -126,6 +126,17 @@ struct CanDeviceConfiguration {
    */
   std::optional<uint32_t> operating_mode;
 
+  /**
+   * @brief Skips the sending of frames.
+   *
+   * This parameter is optional, works for every vendor and defaults to false.
+   * If turned on, send() does not send the frame to the device, but it still
+   * returns success. The skip is only logged, at debug level. Unlike the
+   * operating_mode listen mode, the device is still configured and
+   * acknowledges incoming frames as usual.
+   */
+  std::optional<bool> skip_send;
+
   std::string to_string() const noexcept;
 
   /**
@@ -169,6 +180,7 @@ inline const std::vector<FieldDescriptor>& fields() {
       {"vcan", &CanDeviceConfiguration::vcan},
       {"sent_acknowledgement", &CanDeviceConfiguration::sent_acknowledgement},
       {"operating_mode", &CanDeviceConfiguration::operating_mode},
+      {"skip_send", &CanDeviceConfiguration::skip_send},
   };
   return kFields;
 }

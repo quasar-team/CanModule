@@ -200,6 +200,7 @@ def test_build_can_device_configuration_sets_all_supported_fields():
             "timeout": "6000",
             "sent_acknowledgement": "1",
             "operating_mode": "2",
+            "skip_send": "true",
         }
     )
 
@@ -211,3 +212,4 @@ def test_build_can_device_configuration_sets_all_supported_fields():
     assert configuration.timeout == 6000
     assert configuration.sent_acknowledgement == 1
     assert configuration.operating_mode == 2
+    assert configuration.skip_send is True

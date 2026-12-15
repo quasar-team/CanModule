@@ -308,3 +308,63 @@ def test_socketcan_throwing_callbacks():
     assert r == CanReturnCode.success
     r = throwing_device.send(CanFrame(123, ["H", "e", "l", "l", "o"]))
     assert r == CanReturnCode.success
+
+
+def test_socketcan_skip_send():
+    skipping_config = CanDeviceConfiguration()
+    skipping_config.bus_name = "vcan0"
+    skipping_config.vcan = True
+    skipping_config.skip_send = True
+
+    received_frames_dev1 = []
+    received_frames_dev2 = []
+    myDevice1 = CanDevice.create(
+        "socketcan", CanDeviceArguments(skipping_config, received_frames_dev1.append)
+    )
+    myDevice2 = CanDevice.create(
+        "socketcan", CanDeviceArguments(DEVICE_TWO, received_frames_dev2.append)
+    )
+    try:
+        assert myDevice1.open() == CanReturnCode.success
+        assert myDevice2.open() == CanReturnCode.success
+
+        # Reports success although nothing is sent
+        r = myDevice1.send(CanFrame(123, ["H", "e", "l", "l", "o"]))
+        assert r == CanReturnCode.success
+        results = myDevice1.send([CanFrame(1, ["a"]), CanFrame(2, ["b"])])
+        assert results == [CanReturnCode.success, CanReturnCode.success]
+
+        # The other device still sends normally and the skipping one receives
+        r = myDevice2.send(CanFrame(456, ["W", "o", "r", "l", "d"]))
+        assert r == CanReturnCode.success
+
+        sleep(1)
+
+        assert len(received_frames_dev2) == 0
+        assert len(received_frames_dev1) == 1
+        assert received_frames_dev1[0].id() == 456
+    finally:
+        myDevice1.close()
+        myDevice2.close()
+
+
+def test_socketcan_skip_send_false_sends():
+    config = CanDeviceConfiguration()
+    config.bus_name = "vcan0"
+    config.vcan = True
+    config.skip_send = False
+
+    received = []
+    receiver = CanDevice.create(
+        "socketcan", CanDeviceArguments(DEVICE_TWO, received.append)
+    )
+    device = CanDevice.create("socketcan", CanDeviceArguments(config))
+    try:
+        assert receiver.open() == CanReturnCode.success
+        assert device.open() == CanReturnCode.success
+        assert device.send(CanFrame(0x123, ["a"])) == CanReturnCode.success
+        sleep(0.5)
+        assert len(received) == 1
+    finally:
+        device.close()
+        receiver.close()

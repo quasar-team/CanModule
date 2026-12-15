@@ -24,7 +24,7 @@ constexpr auto LIBSOCKETCAN_ERROR = -1;
 constexpr auto LIBSOCKETCAN_SUCCESS = 0;
 
 const std::set<std::string> CanVendorSocketCan::accepted_parameters = {
-    "bus_name", "bitrate", "vcan", "timeout"};
+    "bus_name", "bitrate", "vcan", "timeout", "skip_send"};
 
 /**
  * @brief Constructor for the CanVendorSocketCan class.
