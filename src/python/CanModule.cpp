@@ -93,6 +93,7 @@ PYBIND11_MODULE(canmodule, m) {
       .def_readwrite("sent_acknowledgement",
                      &CanDeviceConfiguration::sent_acknowledgement)
       .def_readwrite("operating_mode", &CanDeviceConfiguration::operating_mode)
+      .def_readwrite("skip_send", &CanDeviceConfiguration::skip_send)
       .def("__str__", &CanDeviceConfiguration::to_string);
 
   py::class_<CanDiagnostics>(m, "CanDiagnostics")

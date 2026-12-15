@@ -249,6 +249,47 @@ def test_anagate_operating_mode():
         myDevice1.close()
 
 
+def test_anagate_skip_send():
+    skipping_config = CanDeviceConfiguration()
+    skipping_config.host = DEVICE_ONE.host
+    skipping_config.bus_number = DEVICE_ONE.bus_number
+    skipping_config.bitrate = DEVICE_ONE.bitrate
+    skipping_config.enable_termination = DEVICE_ONE.enable_termination
+    skipping_config.high_speed = DEVICE_ONE.high_speed
+    skipping_config.skip_send = True
+
+    received_frames_dev1 = []
+    received_frames_dev2 = []
+    myDevice1 = CanDevice.create(
+        "anagate", CanDeviceArguments(skipping_config, received_frames_dev1.append)
+    )
+    myDevice2 = CanDevice.create(
+        "anagate", CanDeviceArguments(DEVICE_TWO, received_frames_dev2.append)
+    )
+    try:
+        assert myDevice1.open() == CanReturnCode.success
+        assert myDevice2.open() == CanReturnCode.success
+
+        # Reports success although nothing is sent
+        r = myDevice1.send(CanFrame(123, ["H", "e", "l", "l", "o"]))
+        assert r == CanReturnCode.success
+        results = myDevice1.send([CanFrame(1, ["a"]), CanFrame(2, ["b"])])
+        assert results == [CanReturnCode.success, CanReturnCode.success]
+
+        # The other device still sends normally and the skipping one receives
+        r = myDevice2.send(CanFrame(456, ["W", "o", "r", "l", "d"]))
+        assert r == CanReturnCode.success
+
+        sleep(1)
+
+        assert len(received_frames_dev2) == 0
+        assert len(received_frames_dev1) == 1
+        assert received_frames_dev1[0].id() == 456
+    finally:
+        myDevice1.close()
+        myDevice2.close()
+
+
 def test_anagate_bus_off_recovery():
     received_frames_dev1 = []
     myDevice1 = CanDevice.create(

@@ -57,6 +57,7 @@ class CanDeviceConfiguration:
     high_speed: bool | None
     host: str | None
     sent_acknowledgement: int | None
+    skip_send: bool | None
     timeout: int | None
     vcan: bool | None
     def __init__(self) -> None: ...
