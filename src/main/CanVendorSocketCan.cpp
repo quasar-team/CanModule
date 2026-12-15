@@ -382,8 +382,7 @@ const CanFrame CanVendorSocketCan::translate(
   if (rtr) {
     return CanFrame{id, length, flags};
   }
-  return CanFrame{id, reinterpret_cast<const char*>(canFrame.data), length,
-                  flags};
+  return CanFrame{id, canFrame.data, length, flags};
 }
 
 /**

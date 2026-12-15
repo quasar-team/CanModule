@@ -197,8 +197,9 @@ CanReturnCode CanVendorAnagate::vendor_send(const CanFrame& frame) noexcept {
     r = frame.is_remote_request()
             ? CANWrite(m_handle, frame.id(), AnagateConstants::emptyMessage,
                        frame.length(), anagate_flags)
-            : CANWrite(m_handle, frame.id(), frame.data(), frame.length(),
-                       anagate_flags);
+            : CANWrite(m_handle, frame.id(),
+                       reinterpret_cast<const char*>(frame.data()),
+                       frame.length(), anagate_flags);
   } catch (const std::exception& e) {
     LOG(Log::ERR, CanLogIt::h())
         << "Exception caught in vendor_send: " << e.what();

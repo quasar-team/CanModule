@@ -103,7 +103,7 @@ std::string CanFrame::to_string() const noexcept {
   for (uint32_t i = 0; i < m_message_size; ++i) {
     const auto byte = m_message[i];
     oss << " " << std::setfill('0') << std::setw(2) << std::hex
-        << static_cast<unsigned int>(byte & 0xFF);
+        << static_cast<unsigned int>(byte);
   }
 
   if (is_extended_id()) {

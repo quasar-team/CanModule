@@ -176,7 +176,10 @@ TEST_F(CanFrameTest, VectorPayloadLengths) {
     const CanFrame frame(1, payload);
     EXPECT_EQ(frame.message(), payload);
     EXPECT_EQ(frame.length(), size);
-    EXPECT_TRUE(std::equal(payload.begin(), payload.end(), frame.data()));
+    EXPECT_TRUE(std::equal(payload.begin(), payload.end(), frame.data(),
+                           [](char byte, std::uint8_t stored) {
+                             return static_cast<std::uint8_t>(byte) == stored;
+                           }));
   }
 }
 
@@ -190,7 +193,7 @@ TEST_F(CanFrameTest, PayloadCopiesAreIndependent) {
 }
 
 TEST_F(CanFrameTest, BufferPayloadOwnsItsBytes) {
-  char payload[] = {0, 1, 2, 3, 4, 5, 6, static_cast<char>(0xFF)};
+  std::uint8_t payload[] = {0, 0x7F, 0x80, 0xFF};
   CanFrame frame(1, payload, sizeof(payload), can_flags::standard_id);
   const auto expected = frame.message();
   payload[0] = 'x';
@@ -199,6 +202,9 @@ TEST_F(CanFrameTest, BufferPayloadOwnsItsBytes) {
   EXPECT_EQ(copy.message(), expected);
   EXPECT_EQ(moved.message(), expected);
   EXPECT_NE(copy.data(), moved.data());
+  EXPECT_EQ(copy.data()[1], 127);
+  EXPECT_EQ(copy.data()[2], 128);
+  EXPECT_EQ(copy.data()[3], 255);
 }
 
 TEST_F(CanFrameTest, RejectsOversizedPayloads) {

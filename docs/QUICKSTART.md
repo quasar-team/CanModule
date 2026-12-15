@@ -59,7 +59,10 @@ frame.id();
 frame.message();
 ```
 
-- Returns the message vector contained in the frame.
+`message()` returns a copy of the payload as `std::vector<char>`. Use `data()`
+to read the payload as unsigned `std::uint8_t` values without a copy. For data
+frames, `length()` gives the number of payload bytes. Remote requests have no
+payload.
 
 #### Checking the Frame Type
 
